@@ -282,6 +282,7 @@ fun ClockScreen(
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = MaterialTheme.shapes.extraLarge,
                 shadowElevation = 8.dp,
             ) {
