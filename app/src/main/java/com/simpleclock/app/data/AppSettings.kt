@@ -148,6 +148,7 @@ data class AppSettings(
     val blinkColon: Boolean = false,
     val fullScreen: Boolean = false,
     val keepScreenOn: Boolean = false,
+    val antiBurnIn: Boolean = false,
     val themeColor: AppThemeColor = AppThemeColor.SKY,
     val customThemeHue: Float = DEFAULT_SYSTEM_THEME_HUE,
     val clockBackgroundPattern: ClockBackgroundPattern = ClockBackgroundPattern.NONE,

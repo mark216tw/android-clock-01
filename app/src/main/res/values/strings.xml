@@ -24,6 +24,10 @@
     <string name="show_seconds">顯示秒數</string>
     <string name="blink_colon">時間冒號閃爍</string>
     <string name="keep_screen_on">保持螢幕常亮</string>
+    <string name="anti_burn_in">防烙印</string>
+    <string name="anti_burn_in_info">了解防烙印功能</string>
+    <string name="anti_burn_in_description">開啟後，時間與日期會每分鐘在小範圍內變換位置，以分散 OLED 螢幕像素長時間顯示相同內容所造成的烙印風險。此功能只能降低風險，無法完全避免螢幕烙印。</string>
+    <string name="got_it">知道了</string>
     <string name="use_24_hour">24 小時制</string>
     <string name="follow_system_time">跟隨手機時間格式</string>
     <string name="hour_12">12 小時</string>

@@ -29,7 +29,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -121,6 +124,7 @@ fun SettingsScreen(
     var previewCustomSystemHue by remember { mutableFloatStateOf(settings.customSystemThemeHue) }
     var previewUsesCustomSystemColor by remember { mutableStateOf(settings.useCustomSystemThemeColor) }
     var previewCustomHue by remember { mutableFloatStateOf(settings.customThemeHue) }
+    var showAntiBurnInInfo by remember { mutableStateOf(false) }
     LaunchedEffect(
         settings.systemThemeHue,
         settings.customSystemThemeHue,
@@ -249,6 +253,13 @@ fun SettingsScreen(
                         label = stringResource(R.string.keep_screen_on),
                         checked = settings.keepScreenOn,
                         onCheckedChange = { checked -> onUpdate { it.copy(keepScreenOn = checked) } },
+                    )
+                    SettingSwitch(
+                        label = stringResource(R.string.anti_burn_in),
+                        checked = settings.antiBurnIn,
+                        onCheckedChange = { checked -> onUpdate { it.copy(antiBurnIn = checked) } },
+                        onInfoClick = { showAntiBurnInInfo = true },
+                        infoContentDescription = stringResource(R.string.anti_burn_in_info),
                     )
                 }
             }
@@ -419,6 +430,19 @@ fun SettingsScreen(
             }
         }
     }
+
+    if (showAntiBurnInInfo) {
+        AlertDialog(
+            onDismissRequest = { showAntiBurnInInfo = false },
+            title = { Text(stringResource(R.string.anti_burn_in)) },
+            text = { Text(stringResource(R.string.anti_burn_in_description)) },
+            confirmButton = {
+                TextButton(onClick = { showAntiBurnInInfo = false }) {
+                    Text(stringResource(R.string.got_it))
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -445,7 +469,13 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun SettingSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SettingSwitch(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    onInfoClick: (() -> Unit)? = null,
+    infoContentDescription: String? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -454,6 +484,15 @@ private fun SettingSwitch(label: String, checked: Boolean, onCheckedChange: (Boo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (onInfoClick != null && infoContentDescription != null) {
+            IconButton(onClick = onInfoClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = infoContentDescription,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

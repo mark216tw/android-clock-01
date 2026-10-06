@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -40,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,6 +96,7 @@ fun ClockScreen(
     val configuration = LocalConfiguration.current
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     var showControls by remember { mutableStateOf(true) }
+    var burnInMinute by remember { mutableLongStateOf(System.currentTimeMillis() / MINUTE_MILLIS) }
     val screenInteractionSource = remember { MutableInteractionSource() }
 
     LaunchedEffect(settings.showSeconds, settings.blinkColon, settings.clockStyle) {
@@ -111,6 +114,17 @@ fun ClockScreen(
         if (showControls) {
             delay(4_000)
             showControls = false
+        }
+    }
+    LaunchedEffect(settings.antiBurnIn) {
+        if (!settings.antiBurnIn) {
+            burnInMinute = 0L
+            return@LaunchedEffect
+        }
+        while (true) {
+            val currentMillis = System.currentTimeMillis()
+            burnInMinute = currentMillis / MINUTE_MILLIS
+            delay(MINUTE_MILLIS - currentMillis % MINUTE_MILLIS)
         }
     }
 
@@ -139,6 +153,13 @@ fun ClockScreen(
     )
     val clockOnBackground = if (isDark) Color(0xFFF8F0F2) else Color(0xFF23191C)
     val clockColor = if (isColorful) Color.White else clockPalette.primary
+    val burnInOffset = if (settings.antiBurnIn) {
+        burnInOffsetForMinute(burnInMinute)
+    } else {
+        BurnInOffset(0, 0)
+    }
+    val burnInOffsetX = (burnInOffset.x * BURN_IN_SHIFT_DP).dp
+    val burnInOffsetY = (burnInOffset.y * BURN_IN_SHIFT_DP).dp
 
     Box(
         modifier = Modifier
@@ -167,7 +188,11 @@ fun ClockScreen(
                         Modifier.systemBarsPadding()
                     },
                 )
-                .padding(horizontal = 4.dp, vertical = 4.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .padding(
+                    horizontal = if (settings.antiBurnIn) BURN_IN_SHIFT_DP.dp else 0.dp,
+                    vertical = if (settings.antiBurnIn) BURN_IN_SHIFT_DP.dp else 0.dp,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             val mainAspect = displayAspect(time, settings.clockStyle)
@@ -201,7 +226,10 @@ fun ClockScreen(
             ).coerceAtLeast(24f) * fontScaleMultiplier
             val mainSize = rawMainSize * styleScale
 
-            Row(verticalAlignment = Alignment.Bottom) {
+            Row(
+                modifier = Modifier.offset(x = burnInOffsetX, y = burnInOffsetY),
+                verticalAlignment = Alignment.Bottom,
+            ) {
                 ClockStyleDisplay(
                     text = time,
                     style = settings.clockStyle,
@@ -246,6 +274,7 @@ fun ClockScreen(
             text = date,
             modifier = Modifier
                 .align(Alignment.TopCenter)
+                .offset(x = burnInOffsetX, y = burnInOffsetY)
                 .then(
                     if (settings.fullScreen) {
                         Modifier.windowInsetsPadding(
@@ -468,12 +497,32 @@ private fun displayAspect(text: String, style: ClockStyle): Float = when (style)
 
 internal const val LED_VISUAL_SCALE = 0.78f
 internal const val SQUARE_CLOCK_ASPECT = 1f / 1.2f
+internal const val BURN_IN_SHIFT_DP = 8
+
+internal data class BurnInOffset(val x: Int, val y: Int)
+
+private val burnInOffsetPattern = listOf(
+    BurnInOffset(0, 0),
+    BurnInOffset(-1, -1),
+    BurnInOffset(1, 0),
+    BurnInOffset(-1, 1),
+    BurnInOffset(0, -1),
+    BurnInOffset(1, 1),
+    BurnInOffset(-1, 0),
+    BurnInOffset(1, -1),
+    BurnInOffset(0, 1),
+)
+
+internal fun burnInOffsetForMinute(minute: Long): BurnInOffset =
+    burnInOffsetPattern[Math.floorMod(minute, burnInOffsetPattern.size.toLong()).toInt()]
 
 internal fun clockUpdateIntervalMillis(
     showSeconds: Boolean,
     blinkColon: Boolean,
     isAnalog: Boolean,
 ): Long = if (showSeconds || blinkColon || isAnalog) 1_000L else 60_000L
+
+private const val MINUTE_MILLIS = 60_000L
 
 @Composable
 private fun ClockAction(

@@ -12,7 +12,7 @@
 | [技術參考](technical-reference.md) | 建置環境、設定模型、資料儲存、權限與測試 |
 | [系統設計文件](system-design.md) | 鬧鐘排程、Occurrence、通知、恢復與 Widget 設計 |
 | [開發與發布指南](development-and-release.md) | 本機開發、測試、APK 產出與 Pre-release 流程 |
-| [Pre-release 說明](release-notes-v1.3.0-prerelease.1.md) | 目前測試版本的功能、安裝與風險說明 |
+| [Pre-release 說明](release-notes-v1.3.0-prerelease.2.md) | 目前測試版本的功能、安裝與風險說明 |
 
 ## 專案協作
 

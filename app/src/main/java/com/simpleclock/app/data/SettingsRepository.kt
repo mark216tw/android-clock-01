@@ -18,6 +18,7 @@ class SettingsRepository(private val context: Context) {
         val blinkColon = booleanPreferencesKey("blink_colon")
         val fullScreen = booleanPreferencesKey("full_screen")
         val keepScreenOn = booleanPreferencesKey("keep_screen_on")
+        val antiBurnIn = booleanPreferencesKey("anti_burn_in")
         val themeColor = stringPreferencesKey("theme_color")
         val customThemeHue = floatPreferencesKey("custom_theme_hue")
         val clockBackgroundPattern = stringPreferencesKey("clock_background_pattern")
@@ -43,6 +44,7 @@ class SettingsRepository(private val context: Context) {
             blinkColon = values[Keys.blinkColon] ?: false,
             fullScreen = values[Keys.fullScreen] ?: false,
             keepScreenOn = values[Keys.keepScreenOn] ?: false,
+            antiBurnIn = values[Keys.antiBurnIn] ?: false,
             themeColor = values[Keys.themeColor].toEnumOrDefault(AppThemeColor.SKY),
             customThemeHue = systemThemeHueOrDefault(values[Keys.customThemeHue]),
             clockBackgroundPattern = values[Keys.clockBackgroundPattern]
@@ -78,6 +80,7 @@ class SettingsRepository(private val context: Context) {
             values[Keys.blinkColon] = settings.blinkColon
             values[Keys.fullScreen] = settings.fullScreen
             values[Keys.keepScreenOn] = settings.keepScreenOn
+            values[Keys.antiBurnIn] = settings.antiBurnIn
             values[Keys.themeColor] = settings.themeColor.name
             values[Keys.customThemeHue] = normalizeHue(settings.customThemeHue)
             values[Keys.clockBackgroundPattern] = settings.clockBackgroundPattern.name

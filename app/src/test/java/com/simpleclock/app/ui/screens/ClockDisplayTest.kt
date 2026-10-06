@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class ClockDisplayTest {
     @Test
@@ -70,6 +71,18 @@ class ClockDisplayTest {
         assertEquals(1, styleGridColumnCount(259f))
         assertEquals(2, styleGridColumnCount(260f))
         assertEquals(2, styleGridColumnCount(360f))
+    }
+
+    @Test
+    fun burnInOffsetsCoverBoundedNinePositionCycle() {
+        val offsets = (0L until 9L).map(::burnInOffsetForMinute)
+
+        assertEquals(9, offsets.toSet().size)
+        assertTrue(offsets.all { abs(it.x) <= 1 && abs(it.y) <= 1 })
+        assertTrue(offsets.any { it.x < 0 } && offsets.any { it.x > 0 })
+        assertTrue(offsets.any { it.y < 0 } && offsets.any { it.y > 0 })
+        assertEquals(offsets.first(), burnInOffsetForMinute(9L))
+        assertEquals(8, BURN_IN_SHIFT_DP)
     }
 
     private fun assertOffsetEquals(expected: Offset, actual: Offset) {

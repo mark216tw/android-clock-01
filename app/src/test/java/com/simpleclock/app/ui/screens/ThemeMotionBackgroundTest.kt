@@ -16,6 +16,7 @@ class ThemeMotionBackgroundTest {
         assertEquals(ClockBackgroundPattern.NONE, settings.clockBackgroundPattern)
         assertEquals(ClockBackgroundColorMode.SOLID, settings.clockBackgroundColorMode)
         assertEquals(false, settings.clockBackgroundDynamic)
+        assertEquals(false, settings.antiBurnIn)
     }
 
     @Test
