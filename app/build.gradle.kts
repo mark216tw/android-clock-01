@@ -13,7 +13,7 @@ android {
         applicationId = "com.simpleclock.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -32,7 +32,7 @@ android {
             initWith(getByName("release"))
             isMinifyEnabled = true
             signingConfig = signingConfigs.getByName("debug")
-            versionNameSuffix = "-prerelease.2"
+            versionNameSuffix = "-prerelease.3"
             matchingFallbacks += listOf("release")
         }
     }

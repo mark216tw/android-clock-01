@@ -5,7 +5,7 @@
 | 項目 | 目前設定 |
 | --- | --- |
 | Application ID | `com.simpleclock.app` |
-| Version Code | `4` |
+| Version Code | `6` |
 | Version Name | `1.3.0` |
 | Minimum SDK | `26` |
 | Target SDK | `36` |

@@ -83,11 +83,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun requestSaveAlarm(alarm: AlarmEntity) {
-        if (alarm.enabled) {
-            _alarmSaveState.value = AlarmSaveState.RequestingPermission(alarm)
-        } else {
-            persistAlarm(alarm)
-        }
+        val enabledAlarm = alarm.copy(enabled = true)
+        _alarmSaveState.value = AlarmSaveState.RequestingPermission(enabledAlarm)
     }
 
     fun onAlarmAuthorizationResult(result: AlarmAuthorizationResult) {
